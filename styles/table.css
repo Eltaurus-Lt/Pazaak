@@ -1,3 +1,15 @@
+:root {
+  --table-BG: color-mix(in lab, color-mix(in lab, #707163 50%, #5e5a4f) 70%, #4e463e);
+  --beveled-edge:  conic-gradient(from 45deg, #473c30, #585645, #d6cdb7, #453b32, #473c30) border-box;
+  --elevated-edge:  conic-gradient(from 240deg, #473c30, #585645, #d6cdb7, #453b32, #473c30) border-box;
+
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: white;
+}
+
+
 .table {
   position: absolute;
   background: #524e46;

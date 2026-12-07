@@ -23,30 +23,12 @@ html, body {
 }
 
 body {
-  background: color-mix(in lab, color-mix(in lab, #707163 50%, #5e5a4f) 70%, #4e463e);
+  background: var(--table-BG);
   scale: max(calc(98vh / 480px), 1);
   translate: 0 2vh;
   width: 100vw;
   margin: 0;
   overflow: hidden;
-
-  font-family: monospace;
-  font-size: 12px;
-  font-weight: 500;
-  color: white;
-
-  --card-green: #49df5f;
-  --card-green2: #1f6d21;
-  --card-blue: #4a6eda;
-  --card-blue2: #1f2e74;
-  --card-red: #d94a49;
-  --card-red2: #792325; 
-  --card-yellow: #dec54a;
-  --card-yellow2: #6d5f1f;
-
-  --beveled-edge:  conic-gradient(from 45deg, #473c30, #585645, #d6cdb7, #453b32, #473c30) border-box;
-  --elevated-edge:  conic-gradient(from 240deg, #473c30, #585645, #d6cdb7, #453b32, #473c30) border-box;
-
 }
 
 </style>
@@ -65,7 +47,7 @@ body {
 <div class="hand"></div>
 
 
-<script>
+<script type="module">
 
 
 // function addCard(parent) {
@@ -108,15 +90,11 @@ body {
 // for (let i=0; i < 1; i++) addCard(hands[0]);
 // for (let i=0; i < 4; i++) addCard(hands[1]);
 
-// const State = new Game();
-State = {
-  turn: 1,
-  rounds: [0, 2],
-  sums: [5, 2]
-};
+const { Game } = await import(`./game.js?v=${Date.now()}`);
+const State = new Game();
 
 const Sound = {
-  play() {return},
+  play(sound) {},
   stop() {return}
 }
 
@@ -127,6 +105,7 @@ const Display = {
   sumDisplays: document.querySelectorAll(".sum"),
   hands: document.querySelectorAll(".hand"),
   upd(sound = null) {
+    State.log();
     // turn indicator
     if ((State.turn & 1) === 0) {
       this.turnIndicators[0].classList.add("on");
@@ -155,24 +134,39 @@ const Display = {
   }
 }
 
+const delay = {
+  async wait(timeout) {
+    return new Promise(_ => setTimeout(_, timeout));
+  },
+  async short() {
+    return this.wait(400);
+  },
+  async long() {
+    return this.wait(700);
+  }
+}
 
-Display.upd();
+function humanTurn(i) {
+  return new Promise(resolve => {
+    // todo
+  });
+}
 
 async function start() {
   State.init(); // (re)start game
-  Display.upd(State)
+  Display.upd()
   while (Math.max(...State.rounds) < 3)  {
     if ((State.turn & 2) === 0) {
       // Table
-      Display.upd(State);
+      Display.upd();
       Sound.play("turn");
 
       await delay.short();
       State.draw();
-      Display.upd(State);
+      Display.upd();
       Sound.play("draw");
-    } else {    
-      if (State.turn === 0) {
+    } else {
+      if ((State.turn & 1) === 0) {
         // Human
         await humanTurn(0);
       } else {
@@ -183,7 +177,7 @@ async function start() {
         ]);
         if (card) {
           State.playCard(card);
-          Display.upd(State);
+          Display.upd();
           Sound.play("hand");
           await delay.short();
         }
@@ -191,7 +185,7 @@ async function start() {
       }
     }
   }
-  Display.upd(State);
+  Display.upd();
   Sound.play(State.rounds[0] === 3 ? "win" : "lose");
   alert(`Player ${State.rounds[0] === 3 ? 1 : 2} won!`);
 }

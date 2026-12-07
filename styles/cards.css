@@ -1,3 +1,14 @@
+:root {
+  --card-green: #49df5f;
+  --card-green2: #1f6d21;
+  --card-blue: #4a6eda;
+  --card-blue2: #1f2e74;
+  --card-red: #d94a49;
+  --card-red2: #792325; 
+  --card-yellow: #dec54a;
+  --card-yellow2: #6d5f1f;
+}
+
 .card {
   position: relative;
 
