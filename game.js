@@ -18,50 +18,64 @@
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
 
 
-
+// stock card
 export class Card {
-  constructor(base_value, owner = 0, frame = Null, skin = Null ) {
+  constructor(base_value, skin = null) {
     this.base_value = base_value;
+    this.skin = skin;
+    this.value = this.base_value;
   }
 
-  value() {
-    return this.base_value;
-  }
-
-  calc(sum, table = []) {
-    return sum + this.value();
+  calc(sum, i = null, table = []) {
+    return sum + this.value;
   }
 }
 
-// class CardPM {
-//   constructor(base_value, owner = 0, frame = Null, skin = Null, state = 1) {
-//     super(base_value, owner, frame, skin);
-//     this.state = state;
-//     this.toggles = [this.toggle];
-//   }
+// player cards
+export class CardP extends Card {
+}
 
-//   toggle() {
-//     this.state ^= 1;
-//   }
+export class CardM extends Card {
+  constructor(base_value, skin = null, state = 1) {
+    super(base_value, skin);
+    this.value = -this.base_value;
+  }
+}
 
-//   value() {
-//     return (this.state & 1) ? this.base_value : -this.base_value;
-//   }
-// }
+export class CardPM extends Card {
+  constructor(base_value, skin = null, state = 1) {
+    super(base_value, skin);
+    this.state = state;
+    // this.toggles = [this.toggleSign];
+  }
+
+  toggleSign() {
+    this.state ^= 1;
+    this.value = (this.state & 1) ? this.base_value : -this.base_value;
+  }
+}
 
 // class CardGold {
+
 // }
+
+
 
 export class Game {
   constructor(firstTurn = 0) {
     this.deck = Array.from({length: 4*10}, (_, i) => Math.trunc(i/4) + 1);
     this.firstTurn = firstTurn;
     this.tables = Array.from( {length: 2}, ()=>Array(9));
+    this.hands = Array.from( {length: 2}, ()=>Array(4));
   }
 
   _shuffle(set = this.deck) {
     // todo: change to better FY
-    for(let i=set.length;i;) [set[i--],set[Math.random()*i|0]]=[set[Math.random()*i|0],set[i]];
+    for(let i=set.length;i;) {
+      i--;
+      const j = Math.random()*i | 0;
+      [set[i], set[j]] = [set[j], set[i]];
+    }
   }
 
   _reset() { // new round
@@ -78,16 +92,45 @@ export class Game {
     this.firstTurn = (this.firstTurn + 1) % 2;
   }
 
+
   init(hands) {
+    // house deck
     this._shuffle();
 
-    this.rounds = [0, 0];
+    // stock deck for filling hands
+    const handPad = [
+      ...Array.from( {length: 6}, (_, i) => new CardP(i+1) ),
+      ...Array.from( {length: 6}, (_, i) => new CardP(i+1) ),
+      ...Array.from( {length: 6}, (_, i) => new CardM(i+1) ),
+      ...Array.from( {length: 6}, (_, i) => new CardM(i+1) ),
+      ...Array.from( {length: 6}, (_, i) => new CardPM(i+1) ),
+      ...Array.from( {length: 6}, (_, i) => new CardPM(i+1) )
+    ];
+    this._shuffle(handPad);
+
+    // fill hands
+    if (!hands || !Array.isArray(hands)) {
+      hands = new Array(2);
+    }
+    for (let i = 0; i < 2; i++) {
+      if (!Array.isArray(hands[i])) {
+        hands[i] = [];
+      }
+      while (hands[i].length < 4 && handPad) { // change to 10 for classic randomization
+        hands[i].push(handPad.pop());
+      }
+      this._shuffle(hands[i]);
+
+      this.hands[i] = hands[i].slice(0, 4);
+    }
+
     this._reset();
+    this.rounds = [0, 0];
   }
 
   draw() {
     const card = this.deck.pop();
-    this.turn += 2; 
+    this.turn += 2; // player/house move flag
     // todo
   }
 
@@ -103,8 +146,18 @@ export class Game {
     // todo
   }
 
+  _print_card_array(array) {
+    const values = array.map(card => {
+      if (!card) return "_";
+      return card.value;
+    });
+    console.log(values);
+  }
+
   log() {
-    // todo
+    this.hands.forEach(hand => {
+      this._print_card_array(hand);
+    });
   }
 }
 

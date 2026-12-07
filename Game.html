@@ -84,13 +84,33 @@ body {
   
 //   parent.appendChild(clone);
 // }
- 
-// for (let i=0; i < 7; i++) addCard(tables[0]);
-// for (let i=0; i < 9; i++) addCard(tables[1]);
-// for (let i=0; i < 1; i++) addCard(hands[0]);
-// for (let i=0; i < 4; i++) addCard(hands[1]);
 
-const { Game } = await import(`./game.js?v=${Date.now()}`);
+const { Game, Card, CardP, CardM, CardPM } = await import(`./game.js?v=${Date.now()}`);
+
+function spawnCard(card, parent) {
+  const clone = window.cardTemplate.content.cloneNode(true);
+  const cardL = clone.querySelector(".card");
+  const spanL = clone.querySelector("span");
+
+  cardL.source = card;
+  cardL.displayValue = () => {
+    spanL.textContent = String(cardL.source.value);
+    if ( cardL.source instanceof CardP || (cardL.source instanceof CardPM && cardL.source.value > 0) ) {
+      spanL.textContent = "+" + spanL.textContent;
+    }
+  }
+  if (cardL.source instanceof CardP || cardL.source instanceof CardPM) {
+    cardL.classList.add("p");
+  }
+  if (cardL.source instanceof CardM || cardL.source instanceof CardPM) {
+    cardL.classList.add("m");
+  }
+
+  cardL.displayValue();
+  parent.appendChild(clone);
+}
+
+
 const State = new Game();
 
 const Sound = {
@@ -105,7 +125,7 @@ const Display = {
   sumDisplays: document.querySelectorAll(".sum"),
   hands: document.querySelectorAll(".hand"),
   upd(sound = null) {
-    State.log();
+    // State.log();
     // turn indicator
     if ((State.turn & 1) === 0) {
       this.turnIndicators[0].classList.add("on");
@@ -130,7 +150,13 @@ const Display = {
     });
 
     // hands (todo)
-    // ...
+    this.hands.forEach((handL, i) => {
+      handL.innerHTML = "";
+      State._print_card_array(State.hands[i])
+      State.hands[i].forEach(card => {
+        spawnCard(card, handL);
+      });
+    });
   }
 }
 
