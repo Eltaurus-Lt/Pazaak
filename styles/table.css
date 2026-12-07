@@ -1,0 +1,203 @@
+.table {
+  position: absolute;
+  background: #524e46;
+  
+  top: 50px;
+  height: 240px;
+  width: 235px;
+  padding-top: 3px;
+
+  border-radius: 20px;
+  border: solid 2px #463a32;
+  box-shadow: inset -2px 4px 1.5px #232222;
+
+  display: grid;
+  grid-template-columns: repeat(3, 69px);
+  grid-template-rows: repeat(3, 79px);
+  justify-content: center;
+  align-content: center;
+  justify-items: center;
+}
+
+.table:not(.table ~ .table) {
+  right: calc(50% + 9px);
+  padding-left: 15px;
+}
+.table ~ .table {
+  left: calc(50% + 9px);
+  padding-right: 15px;
+}
+
+.hand {
+  position: absolute;
+  background: #595649;
+  
+  top: 305px;
+  width: 285px;
+  height: 90px;
+  padding: 8px 2px 0;
+
+  border-radius: 5px;
+  border-top: solid 20px #0a0a0a; 
+  border-bottom: solid 35px #0a0a0a; 
+
+  outline: solid 0.5px #27221e;
+
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: auto;
+  justify-content: center;
+  justify-items: center;
+}
+.hand:not(.hand ~ .hand) {
+  right: calc(50% + 9px);
+  border-top-left-radius: 20px;
+}
+.hand ~ .hand {
+  left: calc(50% + 9px);
+  border-top-right-radius: 20px;
+}
+
+.turn {
+  --color1: #585858;
+  --color2: #494a49;
+  --color3: black;
+  border: solid 1px transparent;
+  border-radius: 100%;
+  position: absolute;
+  width: 39px;
+  top: 10px;
+  aspect-ratio: 1;
+
+  background:
+      radial-gradient(circle at 50%, var(--color1) 20%, var(--color2) 60%, var(--color3) 100%) padding-box,
+      var(--beveled-edge);
+
+  outline: solid 1px #0002;
+  outline-offset: -2px;
+}
+.turn.on {
+  --color1: #f91f1f;
+  --color2: #a81f1f;
+}
+.turn.on::after {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 100%;
+
+  background: radial-gradient(circle at 50%, #ea1a, transparent 60%, #a81f1f 80%) padding-box;
+  box-shadow: 0 0 5px #f10f, 0 0 10px #f009, 0 0 15px #f005;
+  mix-blend-mode: plus-lighter;
+  opacity: 0.4;
+}
+.turn:not(.turn ~ .turn) {
+  right: calc(50% + 250px);
+}
+.turn ~ .turn {
+  left: calc(50% + 250px);
+}
+
+.wins {
+  height: 120px;
+  width: 22px;
+  top: 75px;
+
+  background: #0a0a0a;
+  position: absolute;
+
+  display: flex;
+  align-items: center;
+  justify-items: center;
+  flex-direction: column;
+  gap: 7px;9px;
+
+  padding-top: 9px;
+
+  border: 3px solid transparent;
+  border-radius: 4px;
+  background:
+      linear-gradient(-55deg, #0a0a0a 52%, #2a2a2a 55%, #0a0a0a 80% ) padding-box,
+      var(--elevated-edge);
+  background-position: 0 15px, 0 0;
+  outline: 2px solid #625a4d;
+  outline-offset: -3px;
+
+  box-shadow: -1px 1px 2px #22221c66;
+}
+.wins:not(.wins ~ .wins) {
+  right: calc(50% + 272px);
+  border-bottom-left-radius: 100% 30%;
+}
+.wins ~ .wins {
+  left: calc(50% + 272px);
+  border-bottom-right-radius: 100% 30%;
+}
+
+.wins div {
+  width: 18px;
+  aspect-ratio: 1;
+
+  background: #6b6b6b;
+  
+  border-radius: 100%;
+
+}
+.wins div::after {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 100%;
+  outline: 2px solid #0a0a0a;
+  outline-offset: -4px;
+}
+
+.wins:is([count="1"],[count="2"],[count="3"]) div:nth-child(1),
+.wins:is([count="2"],[count="3"]) div:nth-child(2),
+.wins:is([count="3"]) div:nth-child(3) {
+  background: #c91f1f;
+  background: radial-gradient(circle at 50%, #fa3, #d83 20%, #c91f1f 40%, #c95f1f 60%, #c91f1f 70%);
+  box-shadow: 0 0 1px #c91f1f, 0 0 4px red;
+}
+
+.wins:is([count="1"],[count="2"],[count="3"]) div:nth-child(1)::after,
+.wins:is([count="2"],[count="3"]) div:nth-child(2)::after,
+.wins:is([count="3"]) div:nth-child(3)::after {
+  filter: blur(.2px);
+  outline-width: 2px;
+  outline-color: #600;
+  opacity: .75;
+}
+
+
+.sum {
+  top: 20px;
+  width: 41px;
+  height: 24px;
+
+  font-weight: 600;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  position: absolute;
+
+  border-radius: 20px;
+  border: solid 1px transparent;
+  outline: 1px solid #8e887822;
+  outline-offset: -1px;
+
+  text-shadow: 0 0 2px #3afa;
+  background:
+      linear-gradient(#0a0a0a, #0a0a0a) padding-box,
+      var(--beveled-edge);
+}
+.sum:not(.sum ~ .sum) {
+  right: calc(50% + 4px);
+}
+.sum ~ .sum {
+  left: calc(50% + 4px);
+}

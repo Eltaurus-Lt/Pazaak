@@ -1,0 +1,76 @@
+.card {
+  position: relative;
+
+  width: 60px;
+  height: 75px;
+  box-sizing: border-box;
+
+  border: solid 7px #9f8c7a;
+  border-bottom-width: 0;
+  border-radius: 5px;
+
+  --color1: var(--card-green);
+  --color2: var(--card-green2);
+
+  background: linear-gradient(to right, var(--color2), var(--color1) 50%, var(--color3, var(--color1)) 50%, var(--color4, var(--color2)));
+
+  box-shadow: -1px 1px 2px #0005;
+  cursor: pointer;
+}
+
+.card.p {
+  --color1: var(--card-blue);
+  --color2: var(--card-blue2);
+}
+.card.m:not(.p) {
+  --color1: var(--card-red);
+  --color2: var(--card-red2);
+}
+.card.p.m {
+  --color3: var(--card-red);
+  --color4: var(--card-red2);
+}
+.card.gold {
+  --color1: var(--card-yellow);
+  --color2: var(--card-yellow2);
+}
+
+.card span {
+  position: absolute;
+  top: 16px;13px;
+  left: 50%;
+  translate: -50% 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+
+  width: 44px;
+  height: 19px;
+  /* padding-bottom: 1px; */
+  background: #1f1f1f;
+
+  text-shadow: .75px .75px 0 #8889;
+
+  border: solid 2px #9f8c7a;
+  border-radius: 2px;
+  box-sizing: content-box;
+
+  box-shadow: -1px 0.5px 1.5px #584a41;
+  transform: translateX(1px);
+}
+
+.card::before {
+  content: '';
+  display: block;
+  height: 26px;27px;
+  aspect-ratio: 1;
+  position: absolute;
+  background: #9f8c7a;
+  box-shadow: -1px 0.5px 1.5px #584a41;
+
+  left: 50%;
+  translate: -50% 15px;11px;
+  rotate: 45deg;
+}
