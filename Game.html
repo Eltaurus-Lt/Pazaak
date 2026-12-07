@@ -36,80 +36,37 @@ body {
 <body>
 
 <div class="turn on"></div>
-<div class="wins" count=2 ><div></div><div></div><div></div></div>
-<div class="sum">2</div>
-<div class="sum">12</div>
-<div class="wins" count=1 ><div></div><div></div><div></div></div>
+<div class="wins" count=0 ><div></div><div></div><div></div></div>
+<div class="sum">0</div>
+<div class="sum">0</div>
+<div class="wins" count=0 ><div></div><div></div><div></div></div>
 <div class="turn"></div>
-<div class="table"></div>
-<div class="table"></div>
-<div class="hand"></div>
-<div class="hand"></div>
-
+<div class="table">
+  <div></div><div></div><div></div>
+  <div></div><div></div><div></div>
+  <div></div><div></div><div></div>
+</div>
+<div class="table">
+  <div></div><div></div><div></div>
+  <div></div><div></div><div></div>
+  <div></div><div></div><div></div>
+</div>
+<div class="hand active">
+  <div></div><div></div><div></div><div></div>
+  <button>Stand</button>
+  <button>End Turn</button>
+</div>
+<div class="hand">
+  <div></div><div></div><div></div><div></div>
+</div>
 
 <script type="module">
 
 
-// function addCard(parent) {
-//   const clone = window.cardTemplate.content.cloneNode(true);
-//   const cardL = clone.querySelector(".card");
-//   const spanL = clone.querySelector("span");
-
-//   spanL.textContent = String(Math.floor(Math.random() * 6) + 1);
-  
-//   const rnd = Math.random();
-//   switch (true) {
-//     case rnd < .5:   
-//       spanL.textContent = String(Math.floor(Math.random() * 10) + 1);
-//       break;
-//     case rnd < .625:
-//       cardL.classList.add("p");
-//       spanL.textContent = "+" + spanL.textContent;
-//       break;
-//     case rnd < .75:
-//       cardL.classList.add("m");
-//       spanL.textContent = "-" + spanL.textContent;
-//       break;
-//     case rnd < .875:
-//       cardL.classList.add("p");
-//       cardL.classList.add("m");
-//       spanL.textContent = "±" + spanL.textContent;
-//       break;
-//     case true:
-//       cardL.classList.add("gold");
-//       const types = ["D", "±1T", "3&6", "2&4", "±½"];
-//       spanL.textContent = types[Math.floor(Math.random() * types.length)];
-//       break;    
-//   }
-  
-//   parent.appendChild(clone);
-// }
+// cardL.classList.add("gold");
+// const types = ["D", "±1T", "3&6", "2&4", "±½"];
 
 const { Game, Card, CardP, CardM, CardPM } = await import(`./game.js?v=${Date.now()}`);
-
-function spawnCard(card, parent) {
-  const clone = window.cardTemplate.content.cloneNode(true);
-  const cardL = clone.querySelector(".card");
-  const spanL = clone.querySelector("span");
-
-  cardL.source = card;
-  cardL.displayValue = () => {
-    spanL.textContent = String(cardL.source.value);
-    if ( cardL.source instanceof CardP || (cardL.source instanceof CardPM && cardL.source.value > 0) ) {
-      spanL.textContent = "+" + spanL.textContent;
-    }
-  }
-  if (cardL.source instanceof CardP || cardL.source instanceof CardPM) {
-    cardL.classList.add("p");
-  }
-  if (cardL.source instanceof CardM || cardL.source instanceof CardPM) {
-    cardL.classList.add("m");
-  }
-
-  cardL.displayValue();
-  parent.appendChild(clone);
-}
-
 
 const State = new Game();
 
@@ -124,6 +81,39 @@ const Display = {
   winCoutners: document.querySelectorAll(".wins"),
   sumDisplays: document.querySelectorAll(".sum"),
   hands: document.querySelectorAll(".hand"),
+  handSlots: [...document.querySelectorAll(".hand")].map(hand => hand.querySelectorAll(".hand > div")),
+  tableSlots: [...document.querySelectorAll(".table")].map(table => table.querySelectorAll(".table > div")),
+  spawnCard(card, parent) {
+    const clone = window.cardTemplate.content.cloneNode(true);
+    const cardL = clone.querySelector(".card");
+    const spanL = clone.querySelector("span");
+
+    cardL.source = card;
+    cardL.displayValue = () => {
+      spanL.textContent = String(cardL.source.value);
+      if ( cardL.source instanceof CardP || (cardL.source instanceof CardPM && cardL.source.value > 0) ) {
+        spanL.textContent = "+" + spanL.textContent;
+      }
+    }
+    if (cardL.source instanceof CardP || cardL.source instanceof CardPM) {
+      cardL.classList.add("p");
+    }
+    if (cardL.source instanceof CardM || cardL.source instanceof CardPM) {
+      cardL.classList.add("m");
+    }
+
+    cardL.displayValue();
+    parent.appendChild(clone);
+  },
+  updSlot(slotL, card) {
+    if (!card) {
+      slotL.innerHTML = "";
+      return;
+    }
+    const current = slotL.querySelector(".card");
+    if (current && current.source === card) return;
+    this.spawnCard(card, slotL);
+  },
   upd(sound = null) {
     State.log();
     // turn indicator
@@ -149,19 +139,17 @@ const Display = {
       }
     });
 
-    // hands (todo)
-    this.hands.forEach((handL, i) => {
-      handL.innerHTML = "";
-      State.hands[i].forEach(card => {
-        spawnCard(card, handL);
+    // hand cards
+    State.hands.forEach((hand, i) => {
+      hand.forEach((card, j) => {
+        this.updSlot(this.handSlots[i][j], card);
       });
     });
 
-    // tables (todo)
-    this.tables.forEach((tableL, i) => {
-      tableL.innerHTML = "";
-      State.tables[i].forEach(card => {
-        spawnCard(card, tableL);
+    // table cards
+    State.tables.forEach((table, i) => {
+      table.forEach((card, j) => {
+        this.updSlot(this.tableSlots[i][j], card);
       });
     });
   }
@@ -181,7 +169,7 @@ const delay = {
 
 function humanTurn(i) {
   return new Promise(resolve => {
-    // todo
+    
   });
 }
 

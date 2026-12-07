@@ -70,6 +70,38 @@
   border-top-right-radius: 20px;
 }
 
+/* slots */
+
+.table > div,
+.hand > div {
+  width: 60px;
+  height: 75px;
+  border-radius: 5px;
+  /* border: .1px black solid; */
+  box-shadow: inset -.5px 1px 2px #232222, 
+              inset 0 0 15px 10px #23222244;
+  background-color: #27221e33;
+}
+
+.hand > button {
+  position: absolute;
+  bottom: -2em;
+}
+.hand > button:first-of-type { /* stand button */
+  left: 33%;
+  translate: -50%;
+}
+.hand > button:last-of-type { /* end turn button */
+  right: 33%;
+  translate: 50%;
+}
+
+.hand.active :is(.card, button) {
+  cursor: pointer;
+}
+
+/* indicators */
+
 .turn {
   --color1: #585858;
   --color2: #494a49;

@@ -26,7 +26,6 @@
   background: linear-gradient(to right, var(--color2), var(--color1) 50%, var(--color3, var(--color1)) 50%, var(--color4, var(--color2)));
 
   box-shadow: -1px 1px 2px #0005;
-  cursor: pointer;
 }
 
 .card.p {
