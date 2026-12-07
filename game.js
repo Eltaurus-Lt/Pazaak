@@ -89,7 +89,7 @@ export class Game {
     this._shuffle(discard);
     this.deck.unshift(...discard);
 
-    this.sums = [0, 0];
+    this._updScore();
 
     this.turn = this.firstTurn;
     this.firstTurn = (this.firstTurn + 1) % 2;
@@ -131,7 +131,10 @@ export class Game {
   }
 
   _updScore() {
-
+    this.sums = [0, 0];
+    this.tables.forEach((table, i) => {
+      this.sums[i] = table.reduce((sum, card, j) => card.calc(sum, j, table), 0);
+    });
   }
 
   _placeCard(card) {
