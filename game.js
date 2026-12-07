@@ -63,9 +63,9 @@ export class CardPM extends Card {
 
 export class Game {
   constructor(firstTurn = 0) {
-    this.deck = Array.from({length: 4*10}, (_, i) => Math.trunc(i/4) + 1);
+    this.deck = Array.from({length: 4*10}, (_, i) => new Card(i%10+1));
     this.firstTurn = firstTurn;
-    this.tables = Array.from( {length: 2}, ()=>Array(9));
+    this.tables = Array.from( {length: 2}, ()=>[]);
     this.hands = Array.from( {length: 2}, ()=>Array(4));
   }
 
@@ -81,10 +81,13 @@ export class Game {
   _reset() { // new round
     const discard = [];
     this.tables.forEach(table => table.forEach(card => {
-      discard.push(card);
+      if (card instanceof Card) { // house-deck cards
+        discard.push(card);
+      }
+      table = [];
     }));
     this._shuffle(discard);
-    this.deck.unshift(discard);
+    this.deck.unshift(...discard);
 
     this.sums = [0, 0];
 
@@ -99,13 +102,12 @@ export class Game {
 
     // stock deck for filling hands
     const handPad = [
-      ...Array.from( {length: 6}, (_, i) => new CardP(i+1) ),
-      ...Array.from( {length: 6}, (_, i) => new CardP(i+1) ),
-      ...Array.from( {length: 6}, (_, i) => new CardM(i+1) ),
-      ...Array.from( {length: 6}, (_, i) => new CardM(i+1) ),
-      ...Array.from( {length: 6}, (_, i) => new CardPM(i+1) ),
-      ...Array.from( {length: 6}, (_, i) => new CardPM(i+1) )
-    ];
+      { subSet: CardP, sets: 2 },
+      { subSet: CardM, sets: 2 },
+      { subSet: CardPM, sets: 2 },
+    ].flatMap(({ subSet, sets }) =>
+      Array.from( { length: 6*sets }, (_, i) => new subSet(i%6+1) )
+    );
     this._shuffle(handPad);
 
     // fill hands
@@ -129,9 +131,11 @@ export class Game {
   }
 
   draw() {
-    const card = this.deck.pop();
+    const table = this.tables[this.turn & 1];
+    if (table.length < 9) {
+      table.push(this.deck.pop());
+    }
     this.turn += 2; // player/house move flag
-    // todo
   }
 
   pass() {
@@ -146,18 +150,23 @@ export class Game {
     // todo
   }
 
-  _print_card_array(array) {
+  _print_card_array(array, prefix = "") {
     const values = array.map(card => {
       if (!card) return "_";
       return card.value;
     });
-    console.log(values);
+    console.log(prefix +`${values}`);
   }
 
   log() {
-    this.hands.forEach(hand => {
-      this._print_card_array(hand);
+    console.log("---State---");
+    this._print_card_array(this.deck, `house deck (${this.deck.length}): `);
+    this.tables.forEach((table, i) => {
+      this._print_card_array(table, `table${i}: `);
     });
+    // this.hands.forEach((hand, i) => {
+    //   this._print_card_array(hand, `hand${i}: `);
+    // });
   }
 }
 

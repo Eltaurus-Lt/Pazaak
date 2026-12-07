@@ -125,7 +125,7 @@ const Display = {
   sumDisplays: document.querySelectorAll(".sum"),
   hands: document.querySelectorAll(".hand"),
   upd(sound = null) {
-    // State.log();
+    State.log();
     // turn indicator
     if ((State.turn & 1) === 0) {
       this.turnIndicators[0].classList.add("on");
@@ -152,9 +152,16 @@ const Display = {
     // hands (todo)
     this.hands.forEach((handL, i) => {
       handL.innerHTML = "";
-      State._print_card_array(State.hands[i])
       State.hands[i].forEach(card => {
         spawnCard(card, handL);
+      });
+    });
+
+    // tables (todo)
+    this.tables.forEach((tableL, i) => {
+      tableL.innerHTML = "";
+      State.tables[i].forEach(card => {
+        spawnCard(card, tableL);
       });
     });
   }
