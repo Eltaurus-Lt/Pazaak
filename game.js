@@ -130,12 +130,36 @@ export class Game {
     this.rounds = [0, 0];
   }
 
-  draw() {
+  _updScore() {
+
+  }
+
+  _placeCard(card) {
     const table = this.tables[this.turn & 1];
     if (table.length < 9) {
-      table.push(this.deck.pop());
+      table.push(card);
+    } else {
+      // todo: throw error
+      console.error("forbidden state");
     }
+    this._updScore();
+  }
+
+  draw() {
+    this._placeCard(this.deck.pop());
     this.turn += 2; // player/house move flag
+  }
+
+  playCard(card) {
+    const hand = this.hands[this.turn & 1]
+    const i = hand.indexOf(card);
+    if (i < 0) {
+      // todo: throw error
+      console.error("forbidden card");
+      return;
+    }
+    hand[i] = undefined;
+    this._placeCard(card);
   }
 
   pass() {

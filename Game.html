@@ -51,10 +51,10 @@ body {
   <div></div><div></div><div></div>
   <div></div><div></div><div></div>
 </div>
-<div class="hand active">
+<div class="hand">
   <div></div><div></div><div></div><div></div>
-  <button>Stand</button>
-  <button>End Turn</button>
+  <button data-action="stand">Stand</button>
+  <button data-action="turn">End Turn</button>
 </div>
 <div class="hand">
   <div></div><div></div><div></div><div></div>
@@ -168,8 +168,23 @@ const delay = {
 }
 
 function humanTurn(i) {
-  return new Promise(resolve => {
-    
+  return new Promise((resolve, reject) => {
+    const handL = Display.hands[i];
+    if (!handL) reject(new Error("no hand element"));
+    handL.classList.add("active", "cards-active");
+    const listener = handL.addEventListener("mousedown", ev => {
+      // play card
+      const cardPlayed = ev.target.closest(".card")
+      if (cardPlayed && handL.classList.contains("cards-active")) {
+        handL.classList.remove("cards-active");
+        State.playCard(cardPlayed.source);
+        Display.upd();
+        Sound.play("hand");
+        return;
+      }
+      // end turn action
+      // todo ...
+    });
   });
 }
 

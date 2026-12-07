@@ -96,7 +96,7 @@
   translate: 50%;
 }
 
-.hand.active :is(.card, button) {
+.hand.active button {
   cursor: pointer;
 }
 
