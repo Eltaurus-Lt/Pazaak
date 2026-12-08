@@ -35,7 +35,7 @@ body {
 </head>
 <body>
 
-<div class="turn on"></div>
+<div class="turn"></div>
 <div class="wins" count=0 ><div></div><div></div><div></div></div>
 <div class="sum">0</div>
 <div class="sum">0</div>
@@ -68,7 +68,7 @@ body {
 // alerts -> messages
 // +/- cards
 // hide agent cards
-// separate logic for agent when opp standing
+
 
 // cardL.classList.add("gold");
 // const types = ["D", "±1T", "3&6", "2&4", "±½"];
@@ -207,11 +207,15 @@ function humanTurn(i) {
 // dumb heuristic
 const Agent = {
   async turn(state, i) {
+    if (state.standing[1-i] && state.sums[1-i] < state.sums[i]) return [null, true];
+    
     const score = state.sums[i];
     const hand = state.hands[i];
+    const minTarget = state.standing[1-i] ? state.sums[1-i] : 18;
 
-    for (let target = 20; target > 17; target--) {
+    for (let target = 20; target >= minTarget; target--) {
       if (score === target) return [null, true];
+      if (target < 17) continue;
       for (const card of hand) {
         if (card && score + card.value === target) return [card, true];
         // todo: +/- cards

@@ -62,9 +62,9 @@ export class CardPM extends Card {
 
 
 export class Game {
-  constructor(firstTurn = 0) {
+  constructor(firstTurn = null) {
     this.deck = Array.from({length: 4*10}, (_, i) => new Card(i%10+1));
-    this.firstTurn = firstTurn;
+    this.firstTurn = firstTurn === null ? (Math.random() < .5 | 0) : firstTurn;
     this.tables = Array.from( {length: 2}, ()=>[]);
     this.hands = Array.from( {length: 2}, ()=>Array(4));
   }
