@@ -172,7 +172,7 @@ function humanTurn(i) {
     const handL = Display.hands[i];
     if (!handL) reject(new Error("no hand element"));
     handL.classList.add("active", "cards-active");
-    const listener = handL.addEventListener("mousedown", ev => {
+    const listener = ev => {
       // play card
       const cardPlayed = ev.target.closest(".card")
       if (cardPlayed && handL.classList.contains("cards-active")) {
@@ -183,10 +183,37 @@ function humanTurn(i) {
         return;
       }
       // end turn action
-      // todo ...
-    });
+      const button = ev.target.closest('button');
+      if (button) {
+        const action = button.dataset.action;
+        if (!["stand", "turn"].includes(action)) return;
+        handL.removeEventListener("mousedown", listener);
+        handL.classList.remove("active", "cards-active");
+        resolve(State.endTurn(action === "stand"));
+      }
+    };
+
+    handL.addEventListener("mousedown", listener);
   });
 }
+
+// dumb heuristic
+const Agent = {
+  async turn(state, i) {
+    const score = state.sums[i];
+    const hand = state.hands[i];
+
+    for (let target = 20; target > 17; target--) {
+      if (score === target) return [null, true];
+      for (const card of hand) {
+        if (card && score + card.value === target) return [card, true];
+        // todo: +/- cards
+      }
+    }
+    
+    return [null, false];
+  }
+};
 
 async function start() {
   State.init(); // (re)start game

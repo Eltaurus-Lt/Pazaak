@@ -53,6 +53,8 @@
   border-top: solid 20px #0a0a0a; 
   border-bottom: solid 35px #0a0a0a; 
 
+  box-shadow: inset -1px 0.5px 3px #232222;
+
   outline: solid 0.5px #27221e;
 
   display: grid;

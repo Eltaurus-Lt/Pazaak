@@ -93,6 +93,7 @@ export class Game {
 
     this.turn = this.firstTurn;
     this.firstTurn = (this.firstTurn + 1) % 2;
+    this.stand = [false, false];
   }
 
 
@@ -151,6 +152,7 @@ export class Game {
   draw() {
     this._placeCard(this.deck.pop());
     this.turn += 2; // player/house move flag
+    // todo: autostand
   }
 
   playCard(card) {
@@ -163,20 +165,26 @@ export class Game {
     }
     hand[i] = undefined;
     this._placeCard(card);
+    // todo: autostand
   }
 
-  pass() {
-    // todo
+  _endRound(winner) {
+
   }
 
-  next() {
-    // todo
+  endTurn(stand = false) { // todo: resolve potential conflicts with autostand
+
+    // check winner
+    // todo ...
+    // current player bust
+    // current player full table
+    // both player stand stand
+    // this.hands[this.turn & 1]
+    this.turn ^= 3;
   }
 
-  check_winner() {
-    // todo
-  }
 
+  // logging
   _print_card_array(array, prefix = "") {
     const values = array.map(card => {
       if (!card) return "_";
@@ -196,6 +204,3 @@ export class Game {
     // });
   }
 }
-
-
-
