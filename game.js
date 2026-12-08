@@ -80,12 +80,15 @@ export class Game {
 
   _reset() { // new round
     const discard = [];
-    this.tables.forEach(table => table.forEach(card => {
-      if (card instanceof Card) { // house-deck cards
-        discard.push(card);
+    this.tables.forEach(table => {
+      while (table.length) {
+        const card = table.pop();
+        if (Object.getPrototypeOf(card) === Card.prototype) { // house-deck cards
+          discard.push(card);
+        }
       }
-      table = [];
-    }));
+    });
+    // this._print_card_array(discard, `discard: `);
     this._shuffle(discard);
     this.deck.unshift(...discard);
 
@@ -93,7 +96,7 @@ export class Game {
 
     this.turn = this.firstTurn;
     this.firstTurn = (this.firstTurn + 1) % 2;
-    this.stand = [false, false];
+    this.standing = [false, false];
   }
 
 
@@ -146,13 +149,13 @@ export class Game {
       // todo: throw error
       console.error("forbidden state");
     }
+    // todo: autostand
     this._updScore();
   }
 
-  draw() {
-    this._placeCard(this.deck.pop());
+  drawCard() {
     this.turn += 2; // player/house move flag
-    // todo: autostand
+    this._placeCard(this.deck.pop());
   }
 
   playCard(card) {
@@ -165,22 +168,46 @@ export class Game {
     }
     hand[i] = undefined;
     this._placeCard(card);
-    // todo: autostand
   }
 
   _endRound(winner) {
-
+    if (winner === null) {
+      alert(`The round is tied`);
+    } else {
+      this.rounds[winner]++;
+      alert(`Player ${winner+1} wins the round`);
+    }
+    if (winner === null || this.rounds[winner] < 3) {
+      this._reset();
+    }
   }
 
   endTurn(stand = false) { // todo: resolve potential conflicts with autostand
-
+    const current = this.turn & 1;
     // check winner
-    // todo ...
-    // current player bust
-    // current player full table
-    // both player stand stand
-    // this.hands[this.turn & 1]
-    this.turn ^= 3;
+    if (this.sums[current] > 20) {
+      // bust
+      this._endRound(current^1);
+      return;
+    }
+    if (this.tables[current].length === 9) {
+      // 9-rule
+      this._endRound(current);
+      return;
+    }
+    this.standing[current] = stand;
+    if (this.standing.every(s=>s)) {
+      // all players standing
+      if (this.sums[0] === this.sums[1]) {
+        this._endRound(null); // tie
+      } else {
+        this._endRound(Number(this.sums[1] > this.sums[0]));
+      }
+      return;
+    }
+    
+    this.turn ^= Number(!this.standing[current^1]); // pass the turn
+    this.turn &= 1; // house subturn flag
   }
 
 
@@ -199,8 +226,8 @@ export class Game {
     this.tables.forEach((table, i) => {
       this._print_card_array(table, `table${i}: `);
     });
-    // this.hands.forEach((hand, i) => {
-    //   this._print_card_array(hand, `hand${i}: `);
-    // });
+    this.hands.forEach((hand, i) => {
+      this._print_card_array(hand, `hand${i}: `);
+    });
   }
 }
