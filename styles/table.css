@@ -31,6 +31,10 @@
   justify-items: center;
 }
 
+.table.stand {
+  filter: brightness(0.8);
+}
+
 .table:not(.table ~ .table) {
   right: calc(50% + 9px);
   padding-left: 15px;
@@ -246,4 +250,9 @@
 }
 .sum ~ .sum {
   left: calc(50% + 4px);
+}
+
+.sum.stand {
+  color: gray;
+  text-shadow: none;
 }

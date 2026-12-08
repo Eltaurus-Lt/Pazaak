@@ -62,7 +62,6 @@ body {
 
 <script type="module">
 // todo:
-// standing display
 // inactive buttons style
 // autostanding (split player moves into two stages, add State.remainingCards to count how many are allowed to play)
 // alerts -> messages
@@ -143,6 +142,20 @@ const Display = {
     this.sumDisplays.forEach((sumL, i) => {
       if (i < State.sums.length) {
         sumL.textContent = State.sums[i];
+        if (State.standing[i]) {
+          sumL.classList.add("stand");
+        } else {
+          sumL.classList.remove("stand");
+        }
+      }
+    });
+
+    // table standing status
+    this.tables.forEach((table, i) => {
+      if (State.standing[i]) {
+        table.classList.add("stand");
+      } else {
+        table.classList.remove("stand");
       }
     });
 
@@ -208,7 +221,7 @@ function humanTurn(i) {
 const Agent = {
   async turn(state, i) {
     if (state.standing[1-i] && state.sums[1-i] < state.sums[i]) return [null, true];
-    
+
     const score = state.sums[i];
     const hand = state.hands[i];
     const minTarget = state.standing[1-i] ? state.sums[1-i] : 18;
